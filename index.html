@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이웃집 (NeighborZip) - 독립형 하이브리드 로컬 커뮤니티 플랫폼</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="광고나 중고 매물 피드 없는 순수 동네 모임 및 로컬 네트워킹 플랫폼, 이웃집(NeighborZip) 데모입니다. 유연한 반경 설정, 캘린더 출석체크, 투명한 회비 장부, 디파짓 노쇼 방지 번개를 체험해 보세요.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background decorative glows -->
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+
+        <!-- Left / Upper Header -->
+        <header class="main-header">
+            <div class="logo-area">
+                <span class="logo-zip">Zip</span>
+                <h1 class="platform-title">이웃집 <span class="en-title">NeighborZip</span></h1>
+            </div>
+            <p class="slogan">"느슨한 이웃에서 끈끈한 크루로, 우리 동네 모든 모임"</p>
+        </header>
+
+        <main class="main-content">
+            <!-- LEFT COLUMN: SMARTPHONE MOCKUP -->
+            <section class="phone-section">
+                <div class="smartphone-frame">
+                    <div class="phone-speaker"></div>
+                    <div class="phone-screen">
+                        
+                        <!-- APP HEADER -->
+                        <div class="app-header">
+                            <div class="location-selector" onclick="app.toggleLocationSelector()">
+                                <i data-lucide="map-pin" class="icon-pin"></i>
+                                <span id="current-location-text">서울 은평구 역촌동</span>
+                                <i data-lucide="chevron-down" class="icon-arrow"></i>
+                            </div>
+                            <div class="header-actions">
+                                <button class="btn-icon" onclick="app.showNotificationModal()" title="알림">
+                                    <i data-lucide="bell"></i>
+                                    <span class="badge" id="notification-badge">3</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SUB-HEADER (CIRCLE SWITCH) -->
+                        <div class="circle-switch-bar">
+                            <div class="circle-title">탐색 반경</div>
+                            <div class="switch-container">
+                                <button class="switch-btn active" data-radius="1" onclick="app.setRadius(1)">
+                                    <span class="label">1km</span>
+                                    <span class="sub-label">도보 10분</span>
+                                </button>
+                                <button class="switch-btn" data-radius="3" onclick="app.setRadius(3)">
+                                    <span class="label">3km</span>
+                                    <span class="sub-label">따릉이 10분</span>
+                                </button>
+                                <button class="switch-btn" data-radius="5" onclick="app.setRadius(5)">
+                                    <span class="label">5km</span>
+                                    <span class="sub-label">대중교통 15분</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- APP BODY (SCROLLABLE) -->
+                        <div class="app-body" id="app-body">
+                            
+                            <!-- TAB 1: HOME FEED (EXPLORE) -->
+                            <div id="tab-home" class="app-tab-content active">
+                                <!-- Quick category selector -->
+                                <div class="category-tabs">
+                                    <button class="cat-tab active" onclick="app.filterCategory('all', this)">전체</button>
+                                    <button class="cat-tab" onclick="app.filterCategory('lightning', this)">⚡ 번개 스팟</button>
+                                    <button class="cat-tab" onclick="app.filterCategory('crew', this)">🏆 정기 크루</button>
+                                    <button class="cat-tab" onclick="app.filterCategory('class', this)">🎓 로컬 클래스</button>
+                                </div>
+
+                                <!-- Pure Community Announcement (Zero Ads/Zero Used Sales) -->
+                                <div class="pure-banner">
+                                    <div class="banner-icon"><i data-lucide="shield-check"></i></div>
+                                    <div class="banner-txt">
+                                        <strong>No 중고매물 • Pure 커뮤니티</strong>
+                                        <span>이웃집은 오직 동네 모임과 네트워킹에만 집중합니다.</span>
+                                    </div>
+                                </div>
+
+                                <!-- Feed Content Section -->
+                                <div class="feed-section">
+                                    <h3 class="section-title">🔥 지금 뜨는 번개 스팟 <span class="live-indicator">LIVE</span></h3>
+                                    <div class="lightning-list" id="lightning-list">
+                                        <!-- Dynamically generated lightning cards -->
+                                    </div>
+                                </div>
+
+                                <div class="feed-section">
+                                    <h3 class="section-title">🏆 우리 동네 정기 크루</h3>
+                                    <div class="crew-list" id="crew-list">
+                                        <!-- Dynamically generated crew cards -->
+                                    </div>
+                                </div>
+
+                                <div class="feed-section">
+                                    <h3 class="section-title">🎓 실시간 로컬 원데이 클래스</h3>
+                                    <div class="class-list" id="class-list">
+                                        <!-- Dynamically generated class cards -->
+                                    </div>
+                                </div>
+
+                                <!-- Local Sponsor Ads Section (Slightly embedded beautifully, matching local business) -->
+                                <div class="sponsor-ad-card">
+                                    <div class="ad-badge">동네 제휴 쿠폰</div>
+                                    <div class="ad-content">
+                                        <div class="ad-info">
+                                            <h4>☕ 구산동 '카페 빈스그라운드'</h4>
+                                            <p>이웃집 모임원 방문 시 아메리카노 1+1 쿠폰 증정!</p>
+                                        </div>
+                                        <button class="btn-ad-download" onclick="app.downloadAdCoupon('카페 빈스그라운드')">쿠폰 받기</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 2: CALENDAR -->
+                            <div id="tab-calendar" class="app-tab-content">
+                                <div class="calendar-wrapper">
+                                    <div class="calendar-header">
+                                        <button class="btn-cal-nav"><i data-lucide="chevron-left"></i></button>
+                                        <h4 class="calendar-month">2026년 6월</h4>
+                                        <button class="btn-cal-nav"><i data-lucide="chevron-right"></i></button>
+                                    </div>
+                                    
+                                    <!-- Simplified calendar grid -->
+                                    <div class="calendar-grid">
+                                        <div class="day-name">일</div>
+                                        <div class="day-name">월</div>
+                                        <div class="day-name">화</div>
+                                        <div class="day-name">수</div>
+                                        <div class="day-name">목</div>
+                                        <div class="day-name">금</div>
+                                        <div class="day-name">토</div>
+                                        <!-- Days will be generated by JS -->
+                                    </div>
+                                </div>
+
+                                <div class="today-schedule-section">
+                                    <h4 class="schedule-title">⭐ 오늘 참여할 모임 일정</h4>
+                                    <div id="today-events-container">
+                                        <!-- Dynamically loaded event -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 3: MEETING DETAIL & ACCOUNT BOOK -->
+                            <div id="tab-detail" class="app-tab-content">
+                                <div class="meeting-detail-container" id="meeting-detail-view">
+                                    <!-- Dynamic content based on selected meeting -->
+                                </div>
+                            </div>
+
+                            <!-- TAB 4: MY PAGE & CERTIFICATION -->
+                            <div id="tab-mypage" class="app-tab-content">
+                                <div class="mypage-container">
+                                    <div class="profile-card">
+                                        <div class="profile-avatar">
+                                            <i data-lucide="user" class="avatar-icon"></i>
+                                        </div>
+                                        <div class="profile-info">
+                                            <h4 class="profile-name">길동이 <span class="tag-level">실버 크루</span></h4>
+                                            <p class="profile-region">서울 은평구 역촌동 인증 완료</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- My points & deposit chips -->
+                                    <div class="my-assets-card">
+                                        <div class="asset-item">
+                                            <span class="asset-label">내 보유 매너 칩 🪙</span>
+                                            <span class="asset-value" id="user-manner-chips">15,000원</span>
+                                        </div>
+                                        <button class="btn-charge-chips" onclick="app.chargeChips()">충전하기</button>
+                                    </div>
+
+                                    <!-- Trust & Local Certifications -->
+                                    <div class="certifications-section">
+                                        <h4 class="sub-section-title">🛡️ 신뢰 기반 로컬 인증 센터</h4>
+                                        
+                                        <!-- Local Residence GPS Cert -->
+                                        <div class="cert-item" id="cert-gps">
+                                            <div class="cert-icon-area">
+                                                <i data-lucide="map" class="cert-icon text-success"></i>
+                                            </div>
+                                            <div class="cert-details">
+                                                <h5>GPS 동네 주민 인증</h5>
+                                                <p id="gps-status-text">인증 시간: 2026-06-10 (역촌동)</p>
+                                            </div>
+                                            <button class="btn-cert-action completed" onclick="app.triggerGpsCert()">인증 완료</button>
+                                        </div>
+
+                                        <!-- Affiliation / Office Mail Cert -->
+                                        <div class="cert-item" id="cert-mail">
+                                            <div class="cert-icon-area">
+                                                <i data-lucide="mail" class="cert-icon text-warning"></i>
+                                            </div>
+                                            <div class="cert-details">
+                                                <h5>직장 / 학교 소속 인증</h5>
+                                                <p id="mail-status-text">미인증 (인증 시 전용 뱃지 획득)</p>
+                                            </div>
+                                            <button class="btn-cert-action" onclick="app.openMailCertModal()">인증하기</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Premium Membership -->
+                                    <div class="premium-subscription-card">
+                                        <div class="premium-header">
+                                            <div class="premium-badge">PREMIUM</div>
+                                            <h4>모임장 크루 플러스 👑</h4>
+                                        </div>
+                                        <p>인원 제한 100명 확대, 대용량 공동 사진첩 제공, 상단 노출 프리미엄 뱃지 제공</p>
+                                        <button class="btn-premium-subscribe" onclick="app.subscribePremium()">구독 안내 보기 (월 9,900원)</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Floating Action Button for Group Creation (Visible on Home Feed) -->
+                        <button class="fab-create-meeting" id="fab-create" onclick="app.openCreateModal()" title="새 모임 만들기">
+                            <i data-lucide="plus"></i>
+                        </button>
+
+                        <!-- APP NAVIGATION BAR -->
+                        <nav class="app-navigation">
+                            <button class="nav-item active" data-tab="home" onclick="app.switchTab('home')">
+                                <i data-lucide="compass"></i>
+                                <span>탐색</span>
+                            </button>
+                            <button class="nav-item" data-tab="calendar" onclick="app.switchTab('calendar')">
+                                <i data-lucide="calendar"></i>
+                                <span>캘린더</span>
+                            </button>
+                            <button class="nav-item" data-tab="detail" onclick="app.switchTab('detail')">
+                                <i data-lucide="users"></i>
+                                <span>상세/장부</span>
+                            </button>
+                            <button class="nav-item" data-tab="mypage" onclick="app.switchTab('mypage')">
+                                <i data-lucide="user-check"></i>
+                                <span>마이페이지</span>
+                            </button>
+                        </nav>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: INTERACTIVE CONTROLLER & GUIDE -->
+            <section class="controller-section">
+                <!-- CONTROLLER GLASS CARD -->
+                <div class="control-panel">
+                    <h2 class="panel-title"><i data-lucide="sliders"></i> NeighborZip 데모 제어판</h2>
+                    <p class="panel-description">아래 시나리오를 선택하여 기획서에 설계된 핵심 기능들의 작동 매커니즘을 즉각 테스트해 볼 수 있습니다.</p>
+                    
+                    <div class="scenario-buttons-grid">
+                        
+                        <!-- Scenario 1 -->
+                        <div class="scenario-card">
+                            <div class="scenario-number">Scenario 01</div>
+                            <h3>📍 서클 반경 스위치 및 확장성</h3>
+                            <p>탐색 반경(1km / 3km / 5km)을 조절하여 좁은 동네부터 구 단위, 옆 동네까지 확장 필터링되는 피드를 검증합니다.</p>
+                            <div class="scenario-actions">
+                                <button class="btn-scenario" onclick="app.triggerRadiusDemo(1)">1km 필터</button>
+                                <button class="btn-scenario" onclick="app.triggerRadiusDemo(3)">3km 필터</button>
+                                <button class="btn-scenario" onclick="app.triggerRadiusDemo(5)">5km 필터</button>
+                            </div>
+                        </div>
+
+                        <!-- Scenario 2 -->
+                        <div class="scenario-card">
+                            <div class="scenario-number">Scenario 02</div>
+                            <h3>📅 QR 출석체크 & 캘린더</h3>
+                            <p>당일 모임에서 유령 회원을 방지하기 위한 QR 현장 출석체크를 시뮬레이션합니다. 캘린더 일정을 선택하고 출석체크를 진행합니다.</p>
+                            <div class="scenario-actions">
+                                <button class="btn-scenario highlight" onclick="app.triggerQrCheckinDemo()">QR 출석체크 바로 실행</button>
+                            </div>
+                        </div>
+
+                        <!-- Scenario 3 -->
+                        <div class="scenario-card">
+                            <div class="scenario-number">Scenario 03</div>
+                            <h3>🪙 디파짓 노쇼(No-Show) 방지 및 분배</h3>
+                            <p class="highlight-p"><strong>핵심 기능 데모!</strong> 번개 참가자 중 1명이 당일 무단 노쇼를 발생시켰을 때, 예치된 매너 칩(5,000원)이 정직한 참가자(3명)에게 실시간 분배되는 역동적인 시각 애니메이션을 확인합니다.</p>
+                            <div class="scenario-actions">
+                                <button class="btn-scenario danger" onclick="app.triggerNoShowDemo()">노쇼 발생 및 칩 분배 시뮬레이션</button>
+                            </div>
+                        </div>
+
+                        <!-- Scenario 4 -->
+                        <div class="scenario-card">
+                            <div class="scenario-number">Scenario 04</div>
+                            <h3>📊 투명한 회비 장부 & 영수증 증빙</h3>
+                            <p>모임 내 장부 시스템에서 회비 수납 현황과 지출 내역을 확인하고, 실제 지출된 영수증(디지털 증빙)을 확인 및 내역을 추가합니다.</p>
+                            <div class="scenario-actions">
+                                <button class="btn-scenario" onclick="app.triggerAccountBookDemo()">장부 & 영수증 확인</button>
+                                <button class="btn-scenario" onclick="app.triggerAddExpenseDemo()">장부 지출 추가 시뮬레이션</button>
+                            </div>
+                        </div>
+
+                        <!-- Scenario 5 -->
+                        <div class="scenario-card">
+                            <div class="scenario-number">Scenario 05</div>
+                            <h3>🏢 로컬 스페이스 중개 & 수수료</h3>
+                            <p>모임장이 제휴된 공간(공유주방, 세미나룸 등)을 예약하여 할인 혜택을 받고, 플랫폼에 예약 수수료가 귀속되는 수익 모델을 시뮬레이션합니다.</p>
+                            <div class="scenario-actions">
+                                <button class="btn-scenario" onclick="app.triggerSpaceRentalDemo()">로컬 스페이스 예약</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Platform Feature Highlights (B2B / Monetization info) -->
+                    <div class="monetization-info-box">
+                        <h4>💡 비즈니스 수익 모델 연동 안내</h4>
+                        <ul>
+                            <li><strong>공간 예약 중개:</strong> 모임 상세 -> '장부' 내 장소 예약 시 할인 적용 및 수수료 10% 플랫폼 귀속.</li>
+                            <li><strong>로컬 클래스:</strong> 유료 클래스(예: 향수 공방) 결제 시 강사료의 10% 중개 수수료 정산.</li>
+                            <li><strong>프리미엄 멤버십:</strong> 마이페이지에서 모임장 프리미엄 구독(월 9,900원) 연동.</li>
+                            <li><strong>소상공인 타겟 광고:</strong> 홈 피드 중간에 위치한 동네 카페/공방 쿠폰 연동형 광고 영역.</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="main-footer">
+            <p>© 2026 NeighborZip. All rights reserved. Designed for Premium Local Community Service Demo.</p>
+        </footer>
+    </div>
+
+    <!-- MODAL 1: CREATE MEETING MODAL -->
+    <div class="modal-overlay" id="create-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🆕 이웃집 모임 개설</h3>
+                <button class="btn-close-modal" onclick="app.closeCreateModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="create-meeting-form" onsubmit="app.handleCreateMeeting(event)">
+                    <div class="form-group">
+                        <label>모임 종류</label>
+                        <select id="meeting-type" required onchange="app.handleTypeChange(this.value)">
+                            <option value="lightning">⚡ 번개 스팟 (당일/단발성)</option>
+                            <option value="crew">🏆 정기 크루 (장기/회비 관리)</option>
+                            <option value="class">🎓 로컬 클래스 (재능 공유)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>모임 제목</label>
+                        <input type="text" id="meeting-title" placeholder="예: 불광천 퇴근길 러닝" required>
+                    </div>
+                    <div class="form-group">
+                        <label>모임 카테고리</label>
+                        <select id="meeting-category">
+                            <option value="운동">운동 / 스포츠</option>
+                            <option value="독서">독서 / 인문</option>
+                            <option value="맛집">맛집 / 카페</option>
+                            <option value="취미">음악 / 공예 / 취미</option>
+                            <option value="교육">클래스 / 교육</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>모임 설명</label>
+                        <textarea id="meeting-desc" rows="3" placeholder="모임의 목적과 활동 내용을 적어주세요." required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>정원 (명)</label>
+                            <input type="number" id="meeting-max" value="10" min="2" max="100" required>
+                        </div>
+                        <div class="form-group half">
+                            <label>활동 반경</label>
+                            <select id="meeting-distance">
+                                <option value="0.8">1km 이내 (도보권)</option>
+                                <option value="2.3">3km 이내 (따릉이권)</option>
+                                <option value="4.5">5km 이내 (대중교통권)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced settings depending on type -->
+                    <div class="form-group" id="deposit-form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="use-deposit" checked>
+                            <span>노쇼 방지 디파짓 적용 (5,000 매너칩 예치)</span>
+                        </label>
+                        <p class="form-hint">무단 불참(노쇼) 시, 디파짓 칩은 참석한 멤버들에게 분배됩니다.</p>
+                    </div>
+
+                    <div class="form-group hidden" id="price-form-group">
+                        <label>클래스 수강료 (원)</label>
+                        <input type="number" id="class-price" value="20000" step="1000" min="0">
+                        <p class="form-hint">수강료 결제 시 10%의 수수료가 예약 수수료로 책정됩니다.</p>
+                    </div>
+
+                    <button type="submit" class="btn-submit-meeting">모임 개설하기</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: QR CHECKIN SCANNER MODAL -->
+    <div class="modal-overlay" id="qr-modal">
+        <div class="modal-content qr-content">
+            <div class="modal-header">
+                <h3>📷 현장 QR 출석체크</h3>
+                <button class="btn-close-modal" onclick="app.closeQrModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body qr-body">
+                <p class="qr-guide-text">모임장에 배치된 QR코드를 화면 가이드라인 안에 대주세요.</p>
+                <div class="qr-scanner-box">
+                    <div class="scanner-line"></div>
+                    <div class="qr-code-placeholder">
+                        <i data-lucide="qr-code" class="qr-icon-large"></i>
+                    </div>
+                </div>
+                <div class="scanner-status" id="scanner-status-text">
+                    <i data-lucide="loader" class="spin-icon"></i> QR 코드를 인식하고 있습니다...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: DIGITAL RECEIPT MODAL -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-content receipt-modal-content">
+            <div class="modal-header">
+                <h3>📑 디지털 영수증 확인</h3>
+                <button class="btn-close-modal" onclick="app.closeReceiptModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="digital-receipt">
+                    <div class="receipt-header">
+                        <h2>RECEIPT</h2>
+                        <p class="receipt-shop-name" id="receipt-shop-name">구산동 치킨마루</p>
+                        <p class="receipt-date" id="receipt-date">2026-06-10 20:30:15</p>
+                    </div>
+                    <div class="receipt-divider"></div>
+                    <div class="receipt-items" id="receipt-items-list">
+                        <!-- Filled by JS -->
+                    </div>
+                    <div class="receipt-divider"></div>
+                    <div class="receipt-summary">
+                        <div class="receipt-row">
+                            <span>과세합계</span>
+                            <span id="receipt-subtotal">136,364원</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span>부가가치세 (10%)</span>
+                            <span id="receipt-vat">13,636원</span>
+                        </div>
+                        <div class="receipt-row total">
+                            <span>합계금액</span>
+                            <span id="receipt-total">150,000원</span>
+                        </div>
+                    </div>
+                    <div class="receipt-divider"></div>
+                    <div class="receipt-footer">
+                        <p>결제수단: 이웃집 장부 간편 결제</p>
+                        <p>감사합니다. 또 이용해 주세요!</p>
+                        <div class="receipt-barcode">|||| | ||||| | || |||| ||</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: MAIL AUTHENTICATION MODAL -->
+    <div class="modal-overlay" id="mail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📧 직장 / 학교 소속 인증</h3>
+                <button class="btn-close-modal" onclick="app.closeMailModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="mail-cert-step" id="mail-step-1">
+                    <p class="cert-info-p">학교나 회사 이메일 주소를 입력하시면 인증 후 프로필에 <strong>신뢰 인증 마크</strong>와 함께 소속 뱃지가 부여됩니다.</p>
+                    <div class="form-group">
+                        <label>인증용 이메일 주소</label>
+                        <div class="input-inline-btn">
+                            <input type="email" id="cert-email-input" placeholder="example@samsung.com or target@snu.ac.kr" required>
+                            <button class="btn-send-code" onclick="app.sendMailCode()">인증번호 전송</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mail-cert-step hidden" id="mail-step-2">
+                    <p class="cert-info-p text-success">입력하신 이메일로 6자리 인증번호가 전송되었습니다. (데모 인증번호: <strong>777777</strong>)</p>
+                    <div class="form-group">
+                        <label>인증번호 입력</label>
+                        <div class="input-inline-btn">
+                            <input type="text" id="cert-code-input" placeholder="6자리 숫자 입력" maxlength="6">
+                            <button class="btn-verify-code" onclick="app.verifyMailCode()">인증 완료</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: SPACE RENTAL MODAL -->
+    <div class="modal-overlay" id="rental-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🏢 로컬 제휴 공간 예약</h3>
+                <button class="btn-close-modal" onclick="app.closeRentalModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="rental-intro">이웃집 제휴 모임 공간을 이용하면 <strong>모임원 전용 20% 할인</strong>이 적용되며, 결제금의 10%는 플랫폼 예약 중개 수수료로 적립됩니다.</p>
+                <div class="space-list">
+                    <div class="space-item" id="space-1">
+                        <div class="space-details">
+                            <h4>역촌동 '위더스 공유주방'</h4>
+                            <p>정원 12명 • 취사 설비 완비 • 아늑한 다이닝 공간</p>
+                            <span class="space-price">시간당 20,000원 → <strong>16,000원</strong> (이웃집 20% 특가)</span>
+                        </div>
+                        <button class="btn-rent-space" onclick="app.rentSpace('위더스 공유주방', 16000, 3)">3시간 예약</button>
+                    </div>
+                    <div class="space-item" id="space-2">
+                        <div class="space-details">
+                            <h4>은평 스터디카페 세미나실 B</h4>
+                            <p>정원 8명 • 65인치 모니터 • 화이트보드 완비</p>
+                            <span class="space-price">시간당 15,000원 → <strong>12,000원</strong> (이웃집 20% 특가)</span>
+                        </div>
+                        <button class="btn-rent-space" onclick="app.rentSpace('은평 스터디카페', 12000, 2)">2시간 예약</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 6: CUSTOM ALERT/NOTIFICATION -->
+    <div class="notification-toast" id="toast-notification">
+        <div class="toast-icon" id="toast-icon-holder"><i data-lucide="check-circle"></i></div>
+        <div class="toast-content">
+            <h4 id="toast-title">성공</h4>
+            <p id="toast-message">작업이 성공적으로 처리되었습니다.</p>
+        </div>
+    </div>
+
+    <!-- COIN FLYING CANVAS / CONTAINER FOR NO-SHOW ANIMATION -->
+    <div class="coin-animation-layer" id="coin-layer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
